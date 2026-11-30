@@ -1,4 +1,5 @@
 import React, { createContext, useContext } from 'react';
+import { isGithubPagesDemo, pagesApi, pagesBlob } from './pagesDemo.js';
 export const AppContext=createContext(null);
 export const useApp=()=>useContext(AppContext);
 // Cookies remain the default. A per-tab token is used only if an embedded
@@ -20,6 +21,7 @@ async function request(path,options={}){
  return response;
 }
 export async function api(path,{method='GET',body,headers={}}={}){
+ if(isGithubPagesDemo())return pagesApi(path,{method,body});
  const options={method,headers:{...headers}};
  if(body instanceof FormData)options.body=body;
  else if(body!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(body);}
@@ -33,7 +35,7 @@ export async function api(path,{method='GET',body,headers={}}={}){
 export async function startPreviewSession(timezone){
  return api(`/api/auth/preview-session?tz=${encodeURIComponent(timezone)}`,{method:'POST',headers:{'X-Orbit-Preview-Session':'1'},body:{}});
 }
-export async function apiBlob(path){return (await request(path)).blob();}
+export async function apiBlob(path){return isGithubPagesDemo()?pagesBlob(path):(await request(path)).blob();}
 export const pad=n=>String(n).padStart(2,'0');
 export const shiftDate=(date,amount)=>{const d=new Date(`${date}T12:00:00`);d.setDate(d.getDate()+amount);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
 export const dateLabel=(date,options={month:'short',day:'numeric',year:'numeric'})=>{if(!date)return '—';const d=new Date(date.length===10?`${date}T12:00:00`:date);return Number.isNaN(d.getTime())?'—':new Intl.DateTimeFormat('en-US',options).format(d);};

@@ -27,9 +27,9 @@ Set `PORT` and `DATA_DIR` in `.env` or the environment if needed; the developmen
 
 ## Deploy from GitHub
 
-For a public, fully working deployment, use a Node.js host rather than GitHub Pages. This application needs the Express API, SQLite, private uploads, and a persistent data directory; GitHub Pages only serves static files and cannot run those backend services. The existing Pages address (`https://axiasoft.github.io/MobinaSite/`) is therefore not a working deployment of the full app.
+The GitHub Pages site at [axiasoft.github.io/MobinaSite](https://axiasoft.github.io/MobinaSite/) publishes a responsive, read-only sample preview from the Vite production build. The Pages workflow uses the correct `/MobinaSite/` asset base and deploys `dist` on pushes to `main`. GitHub Pages cannot run this app's Express API, SQLite database, private uploads, accounts, AI, or saved changes, so the Pages preview uses sample data and clearly identifies those limits.
 
-[Create a full-stack Render deployment from this GitHub repository](https://render.com/deploy?repo=https://github.com/AxiaSoft/MobinaSite). The included `render.yaml` builds the Vite client, runs the Express server in production, checks `/api/health`, and mounts a persistent disk at `/var/data` for the database and uploads. It selects the Frankfurt region and the `starter` service plan; review the hosting and persistent-disk charges before confirming.
+[Create a full-stack Render deployment from this GitHub repository](https://render.com/deploy?repo=https://github.com/AxiaSoft/MobinaSite) for the fully working app. The included `render.yaml` builds the Vite client, runs the Express server in production, checks `/api/health`, and mounts a persistent disk at `/var/data` for the database and uploads. It selects the Frankfurt region and the `starter` service plan; review the hosting and persistent-disk charges before confirming.
 
 After the first deployment, Render provides the public app URL. The service can then auto-deploy updates from the connected GitHub branch. AI is optional: add `OPENAI_API_KEY` in the Render service's environment settings if needed. Never put provider secrets in GitHub Pages variables or a `VITE_` variable.
 

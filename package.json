@@ -12,7 +12,8 @@
     "test": "node --test tests/*.test.js",
     "test:ui": "node tests/ui-smoke.mjs && node tests/mobile-smoke.mjs",
     "test:edge": "node tests/ui-edge.mjs",
-    "test:embed": "node tests/embedded-preview.mjs"
+    "test:embed": "node tests/embedded-preview.mjs",
+    "test:pages": "node tests/pages-preview.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.2.5",

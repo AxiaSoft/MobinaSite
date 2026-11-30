@@ -68,3 +68,11 @@ jobs:
 
       - name: Run embedded-browser tests
         run: npm run test:embed
+
+      - name: Build the GitHub Pages demo bundle
+        run: npm run build
+        env:
+          VITE_GITHUB_PAGES: 'true'
+
+      - name: Test the Pages bundle at its project URL
+        run: npm run test:pages
