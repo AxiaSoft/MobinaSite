@@ -826,6 +826,8 @@ export const fa = {
   "Orbit AI": "هوش مصنوعی اوربیت",
   "Switch to light theme": "تغییر به پوسته روشن",
   "Switch to dark theme": "تغییر به پوسته تیره",
+  "Switch to Persian": "تغییر زبان به فارسی",
+  "Switch to English": "تغییر زبان به انگلیسی",
   "Average quiz score": "میانگین نمره آزمون",
   "Untimed": "بدون زمان‌سنج",
   "Open course": "باز کردن درس",

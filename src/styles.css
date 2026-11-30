@@ -153,3 +153,8 @@ html[dir='rtl'] .quiz-timer,html[dir='rtl'] .result-score,html[dir='rtl'] .stat-
   html[dir='rtl'] .sidebar{padding-bottom:env(safe-area-inset-bottom)}
  }
 }
+.language-toggle{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:48px;height:33px;padding:0 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-2);font-size:10px;font-weight:700;letter-spacing:.04em;transition:background .15s,border-color .15s,color .15s}
+.language-toggle:hover:not(:disabled){background:var(--hover);color:var(--text);border-color:var(--border)}
+.language-toggle:disabled{cursor:wait;opacity:.65}
+.language-toggle>span{min-width:14px;text-align:center;unicode-bidi:isolate}
+@media(max-width:720px){.language-toggle{min-width:41px;height:33px;padding:0 6px;gap:3px}}
