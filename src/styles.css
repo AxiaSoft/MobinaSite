@@ -46,3 +46,16 @@
 
 /* Separate semantic edit and completion controls in schedule cards. */
 .schedule-event{position:relative;padding:0}.event-main{display:block;text-align:left;width:100%;min-width:0;padding:8px 34px 8px 9px;background:transparent;border:0;color:inherit;border-radius:4px}.schedule-event .event-check{position:absolute;right:5px;top:4px;width:24px;height:24px}
+.app-footer>a{display:inline-flex;align-items:center;gap:4px;color:var(--muted);white-space:nowrap}.app-footer>a:hover{color:var(--purple)}
+@media(max-width:720px){.app-footer{flex-wrap:wrap;gap:10px}.app-footer>a{margin-left:auto}}
+@media(max-width:430px){.app-footer>span:nth-child(2){display:none}}
+@supports (padding:max(0px)){
+ @media(max-width:720px){
+  .topbar{padding-left:max(17px,env(safe-area-inset-left));padding-right:max(17px,env(safe-area-inset-right))}
+  .main-content,.app-footer{padding-left:max(17px,env(safe-area-inset-left));padding-right:max(17px,env(safe-area-inset-right))}
+  .app-footer{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+  .sidebar{padding-bottom:env(safe-area-inset-bottom)}
+  .toast{right:max(15px,env(safe-area-inset-right));bottom:max(15px,env(safe-area-inset-bottom))}
+ }
+ @media(max-width:430px){.modal-backdrop{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}.modal{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}}
+}
