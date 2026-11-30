@@ -27,6 +27,21 @@ try{
  await page.goto(`http://127.0.0.1:${address.port}/MobinaSite/`,{waitUntil:'networkidle'});
  await page.getByRole('heading',{name:/Welcome back, Alex/}).waitFor();
  await page.getByText('GitHub Pages preview',{exact:true}).waitFor();
+ const languageToggle=page.locator('.language-toggle');
+ await languageToggle.waitFor({state:'visible'});
+ assert.equal(await languageToggle.innerText(),'FA','the English header should show a visible Persian switch');
+ assert.equal(await languageToggle.getAttribute('aria-label'),'Switch to Persian','the language switch should identify its target language');
+ await languageToggle.click();
+ await page.locator('.breadcrumb-current').filter({hasText:'نمای کلی'}).waitFor();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('orbit.github-pages.preferences')||'{}').language==='فارسی');
+ assert.deepEqual(await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir})),{lang:'fa',dir:'rtl'},'the header switch should change language and layout immediately');
+ assert.equal(await page.locator('.language-toggle').getAttribute('aria-label'),'تغییر زبان به انگلیسی','the Persian toggle label should be translated');
+ await page.reload({waitUntil:'networkidle'});
+ await page.locator('.breadcrumb-current').filter({hasText:'نمای کلی'}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir})),{lang:'fa',dir:'rtl'},'the header language choice should persist after reload');
+ await page.locator('.language-toggle').click();
+ await page.locator('.breadcrumb-current').filter({hasText:'Overview'}).waitFor();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('orbit.github-pages.preferences')||'{}').language==='English');
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),375,'the sample dashboard should fit a mobile viewport');
  const heroBackground=await page.locator('.hero-card').evaluate(element=>getComputedStyle(element).backgroundImage);
  assert(heroBackground.includes('/MobinaSite/hero-art.png'),'the public hero image should use the repository base path');
@@ -39,7 +54,7 @@ try{
  const search=page.getByRole('textbox',{name:'Search workspace'});await page.locator('.search-wrap').click();await search.fill('chain rule');
  const result=page.locator('.search-results').getByRole('button',{name:/Calculus study notes/});await result.waitFor();await result.click();await page.getByRole('dialog',{name:'Calculus study notes.txt'}).waitFor();await page.getByRole('button',{name:'Close dialog'}).click();
 
- await page.setViewportSize({width:320,height:700});await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('.sidebar .nav-item').getByText('My Courses',{exact:true}).click();await page.getByRole('heading',{name:'My Courses'}).waitFor();
+ await page.setViewportSize({width:320,height:700});assert.equal(await page.locator('.language-toggle').isVisible(),true,'the language switch should remain visible at a narrow phone width');await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('.sidebar .nav-item').getByText('My Courses',{exact:true}).click();await page.getByRole('heading',{name:'My Courses'}).waitFor();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320,'course list should fit a 320px viewport');
  await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('.sidebar .nav-item').getByText('Settings',{exact:true}).click();
  const languageSelect=page.locator('.field').filter({hasText:'Preferred language'}).locator('select');await languageSelect.selectOption('فارسی');
@@ -47,7 +62,7 @@ try{
  await page.getByRole('button',{name:'ذخیره ترجیحات'}).click();await page.getByRole('heading',{name:'تنظیمات'}).waitFor();
  assert.deepEqual(await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,scrollWidth:document.documentElement.scrollWidth})),{lang:'fa',dir:'rtl',scrollWidth:320},'Persian should set RTL and fit a phone viewport');
  assert.match(await page.evaluate(()=>getComputedStyle(document.body).fontFamily),/Vazirmatn/,'Persian should use the bundled Vazirmatn font');
- await page.reload({waitUntil:'networkidle'});await page.getByText('نمای کلی',{exact:true}).waitFor();
+ await page.reload({waitUntil:'networkidle'});await page.locator('.breadcrumb-current').filter({hasText:'نمای کلی'}).waitFor();
  assert.deepEqual(await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir})),{lang:'fa',dir:'rtl'},'Persian preference should persist in the Pages demo');
  await page.getByRole('button',{name:'باز کردن منو'}).click();await page.locator('.sidebar .nav-item').getByText('تنظیمات',{exact:true}).click();
  const persianLanguageSelect=page.locator('.field').filter({hasText:'زبان دلخواه'}).locator('select');await persianLanguageSelect.selectOption('English');
