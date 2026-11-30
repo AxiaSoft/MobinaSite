@@ -33,7 +33,7 @@ try{
 
  await page.getByRole('button',{name:'Open navigation'}).click();
  await page.locator('.sidebar .nav-item').getByText('Study Materials',{exact:true}).click();
- const material=page.getByRole('button',{name:/Calculus study notes\.txt/});await material.waitFor();await material.click();
+ const material=page.locator('.material-name').filter({hasText:'Calculus study notes.txt'});await material.waitFor();await material.click();
  const modal=page.getByRole('dialog',{name:'Calculus study notes.txt'});await modal.waitFor();await modal.getByText(/chain rule/i).waitFor();await modal.getByRole('button',{name:'Close dialog'}).click();
 
  const search=page.getByRole('textbox',{name:'Search workspace'});await page.locator('.search-wrap').click();await search.fill('chain rule');
