@@ -1,0 +1,47 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFileSync, statSync } from 'node:fs';
+import { extname, resolve, sep } from 'node:path';
+
+const root=resolve('dist');
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf'};
+const server=createServer((req,res)=>{
+ let pathname;
+ try{pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname)}catch{res.writeHead(400).end();return;}
+ if(pathname==='/favicon.ico'){res.writeHead(204).end();return;}
+ if(!pathname.startsWith('/MobinaSite/')){res.writeHead(404).end();return;}
+ let relative=pathname.slice('/MobinaSite/'.length)||'index.html';
+ let file=resolve(root,relative);
+ if(!file.startsWith(`${root}${sep}`)&&file!==resolve(root,'index.html')){res.writeHead(403).end();return;}
+ try{if(statSync(file).isDirectory())file=resolve(file,'index.html')}catch{file=resolve(root,'index.html')}
+ try{const content=readFileSync(file);res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream'}).end(content)}catch{res.writeHead(404).end();}
+});
+await new Promise(resolveListen=>server.listen(0,'127.0.0.1',resolveListen));
+const address=server.address();let browser;
+try{
+ browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const page=await browser.newPage({viewport:{width:375,height:812}});const pageErrors=[],badResponses=[];
+ page.on('pageerror',error=>pageErrors.push(error.message));
+ page.on('response',response=>{if(response.status()>=400)badResponses.push(`${response.status()} ${response.url()}`)});
+ await page.goto(`http://127.0.0.1:${address.port}/MobinaSite/`,{waitUntil:'networkidle'});
+ await page.getByRole('heading',{name:/Welcome back, Alex/}).waitFor();
+ await page.getByText('GitHub Pages preview',{exact:true}).waitFor();
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),375,'the sample dashboard should fit a mobile viewport');
+ const heroBackground=await page.locator('.hero-card').evaluate(element=>getComputedStyle(element).backgroundImage);
+ assert(heroBackground.includes('/MobinaSite/hero-art.png'),'the public hero image should use the repository base path');
+
+ await page.getByRole('button',{name:'Open navigation'}).click();
+ await page.locator('.sidebar .nav-item').getByText('Study Materials',{exact:true}).click();
+ const material=page.locator('.material-name').filter({hasText:'Calculus study notes.txt'});await material.waitFor();await material.click();
+ const modal=page.getByRole('dialog',{name:'Calculus study notes.txt'});await modal.waitFor();await modal.getByText(/chain rule/i).waitFor();await modal.getByRole('button',{name:'Close dialog'}).click();
+
+ const search=page.getByRole('textbox',{name:'Search workspace'});await page.locator('.search-wrap').click();await search.fill('chain rule');
+ const result=page.locator('.search-results').getByRole('button',{name:/Calculus study notes/});await result.waitFor();await result.click();await page.getByRole('dialog',{name:'Calculus study notes.txt'}).waitFor();await page.getByRole('button',{name:'Close dialog'}).click();
+
+ await page.setViewportSize({width:320,height:700});await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('.sidebar .nav-item').getByText('My Courses',{exact:true}).click();await page.getByRole('heading',{name:'My Courses'}).waitFor();
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320,'course list should fit a 320px viewport');
+ assert.deepEqual(pageErrors,[],'the static preview should not throw browser errors');
+ assert.deepEqual(badResponses,[],'all project-base assets should load');
+ console.log('GitHub Pages preview tests passed.');
+} catch(error){const detail=String(error?.stack||error).replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A');console.error(`::error file=tests/pages-preview.mjs,title=Pages preview test::${detail}`);process.exitCode=1;} finally{if(browser)await browser.close();await new Promise(resolveClose=>server.close(resolveClose));}
