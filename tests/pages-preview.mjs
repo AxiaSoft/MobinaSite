@@ -44,4 +44,4 @@ try{
  assert.deepEqual(pageErrors,[],'the static preview should not throw browser errors');
  assert.deepEqual(badResponses,[],'all project-base assets should load');
  console.log('GitHub Pages preview tests passed.');
-} catch(error){console.error('GitHub Pages preview test failed:',error);process.exitCode=1;} finally{if(browser)await browser.close();await new Promise(resolveClose=>server.close(resolveClose));}
+} catch(error){const detail=String(error?.stack||error).replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A');console.error(`::error file=tests/pages-preview.mjs,title=Pages preview test::${detail}`);process.exitCode=1;} finally{if(browser)await browser.close();await new Promise(resolveClose=>server.close(resolveClose));}
