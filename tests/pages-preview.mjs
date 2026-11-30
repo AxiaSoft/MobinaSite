@@ -64,7 +64,7 @@ try{
  assert.match(await page.evaluate(()=>getComputedStyle(document.body).fontFamily),/Vazirmatn/,'Persian should use the bundled Vazirmatn font');
  await page.reload({waitUntil:'networkidle'});await page.locator('.breadcrumb-current').filter({hasText:'نمای کلی'}).waitFor();
  assert.deepEqual(await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir})),{lang:'fa',dir:'rtl'},'Persian preference should persist in the Pages demo');
- await page.getByRole('button',{name:'باز کردن منو'}).click();await page.locator('.sidebar .nav-item').getByText('تنظیمات',{exact:true}).click();
+ await page.getByRole('button',{name:'باز کردن منو',exact:true}).click();await page.locator('.sidebar .nav-item').getByText('تنظیمات',{exact:true}).click();
  const persianLanguageSelect=page.locator('.field').filter({hasText:'زبان دلخواه'}).locator('select');await persianLanguageSelect.selectOption('English');
  await page.getByRole('heading',{name:'Settings'}).waitFor();assert.deepEqual(await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir})),{lang:'en',dir:'ltr'},'selecting English should restore LTR immediately');
  await page.getByRole('button',{name:'Save preferences'}).click();await page.getByRole('heading',{name:'Settings'}).waitFor();
