@@ -1,0 +1,12 @@
+import { formatNumber, intlLocale, isPersian } from './i18n.js';
+
+export const pad=n=>String(n).padStart(2,'0');
+export const shiftDate=(date,amount)=>{const d=new Date(`${date}T12:00:00`);d.setDate(d.getDate()+amount);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
+export const weekStartDate=(date,persianWeek=isPersian())=>{const weekday=new Date(`${date}T12:00:00`).getDay();const offset=persianWeek?(weekday+1)%7:(weekday+6)%7;return shiftDate(date,-offset);};
+export const dateLabel=(date,options={month:'short',day:'numeric',year:'numeric'})=>{if(!date)return '—';const d=new Date(date.length===10?`${date}T12:00:00`:date);const formatOptions=isPersian()&&options.hour&&!options.hourCycle?{...options,hourCycle:'h23'}:options;return Number.isNaN(d.getTime())?'—':new Intl.DateTimeFormat(intlLocale(),formatOptions).format(d);};
+export const weekdayLabel=date=>{const weekday=dateLabel(date,{weekday:isPersian()?'narrow':'short'});return isPersian()?weekday:weekday.slice(0,3);};
+export const formatMinutes=n=>{n=Math.round(n||0);if(isPersian()){const hours=Math.floor(n/60),minutes=n%60;if(!hours&&!minutes)return '۰ دقیقه';return `${hours?`${formatNumber(hours)} ساعت`:''}${hours&&minutes?' و ':''}${minutes?`${formatNumber(minutes)} دقیقه`:''}`;}return n>=60?`${Math.floor(n/60)}h ${n%60?`${n%60}m`:''}`.trim():`${n}m`;};
+export const timeLabel=value=>{if(!value)return '';const [h,m]=value.slice(11,16).split(':').map(Number);return isPersian()?`${formatNumber(h,{minimumIntegerDigits:2,useGrouping:false})}:${formatNumber(m,{minimumIntegerDigits:2,useGrouping:false})}`:`${String(h%12||12).padStart(2,'0')}:${pad(m)} ${h>=12?'PM':'AM'}`;};
+export const clockLabel=value=>isPersian()?String(value).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]):value;
+export const endTime=(value,duration)=>{const d=new Date(value);d.setMinutes(d.getMinutes()+duration);return isPersian()?`${formatNumber(d.getHours(),{minimumIntegerDigits:2,useGrouping:false})}:${formatNumber(d.getMinutes(),{minimumIntegerDigits:2,useGrouping:false})}`:`${pad(d.getHours())}:${pad(d.getMinutes())}`;};
+export const byteLabel=n=>{if(isPersian())return n>=1024*1024?`${formatNumber(n/1024/1024,{minimumFractionDigits:1,maximumFractionDigits:1})} مگابایت`:n>=1024?`${formatNumber(Math.round(n/1024))} کیلوبایت`:`${formatNumber(n)} بایت`;return n>=1024*1024?`${(n/1024/1024).toFixed(1)} MB`:n>=1024?`${Math.round(n/1024)} KB`:`${n} B`;};

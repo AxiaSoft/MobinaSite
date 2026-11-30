@@ -41,6 +41,20 @@ try{
 
  await page.setViewportSize({width:320,height:700});await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('.sidebar .nav-item').getByText('My Courses',{exact:true}).click();await page.getByRole('heading',{name:'My Courses'}).waitFor();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320,'course list should fit a 320px viewport');
+ await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('.sidebar .nav-item').getByText('Settings',{exact:true}).click();
+ const languageSelect=page.locator('.field').filter({hasText:'Preferred language'}).locator('select');await languageSelect.selectOption('فارسی');
+ await page.getByRole('heading',{name:'تنظیمات'}).waitFor();assert.deepEqual(await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir})),{lang:'fa',dir:'rtl'},'selecting Persian should switch copy and layout immediately');
+ await page.getByRole('button',{name:'ذخیره ترجیحات'}).click();await page.getByRole('heading',{name:'تنظیمات'}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,scrollWidth:document.documentElement.scrollWidth})),{lang:'fa',dir:'rtl',scrollWidth:320},'Persian should set RTL and fit a phone viewport');
+ assert.match(await page.evaluate(()=>getComputedStyle(document.body).fontFamily),/Vazirmatn/,'Persian should use the bundled Vazirmatn font');
+ await page.reload({waitUntil:'networkidle'});await page.getByText('نمای کلی',{exact:true}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir})),{lang:'fa',dir:'rtl'},'Persian preference should persist in the Pages demo');
+ await page.getByRole('button',{name:'باز کردن منو'}).click();await page.locator('.sidebar .nav-item').getByText('تنظیمات',{exact:true}).click();
+ const persianLanguageSelect=page.locator('.field').filter({hasText:'زبان دلخواه'}).locator('select');await persianLanguageSelect.selectOption('English');
+ await page.getByRole('heading',{name:'Settings'}).waitFor();assert.deepEqual(await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir})),{lang:'en',dir:'ltr'},'selecting English should restore LTR immediately');
+ await page.getByRole('button',{name:'Save preferences'}).click();await page.getByRole('heading',{name:'Settings'}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir})),{lang:'en',dir:'ltr'},'switching back to English should restore LTR');
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320,'the English mobile layout should still fit after switching back');
  assert.deepEqual(pageErrors,[],'the static preview should not throw browser errors');
  assert.deepEqual(badResponses,[],'all project-base assets should load');
  console.log('GitHub Pages preview tests passed.');

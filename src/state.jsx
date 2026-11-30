@@ -1,5 +1,6 @@
 import React, { createContext, useContext } from 'react';
 import { isGithubPagesDemo, pagesApi, pagesBlob } from './pagesDemo.js';
+export { pad, shiftDate, weekStartDate, dateLabel, weekdayLabel, formatMinutes, timeLabel, clockLabel, endTime, byteLabel } from './formatting.js';
 export const AppContext=createContext(null);
 export const useApp=()=>useContext(AppContext);
 // Cookies remain the default. A per-tab token is used only if an embedded
@@ -36,10 +37,3 @@ export async function startPreviewSession(timezone){
  return api(`/api/auth/preview-session?tz=${encodeURIComponent(timezone)}`,{method:'POST',headers:{'X-Orbit-Preview-Session':'1'},body:{}});
 }
 export async function apiBlob(path){return isGithubPagesDemo()?pagesBlob(path):(await request(path)).blob();}
-export const pad=n=>String(n).padStart(2,'0');
-export const shiftDate=(date,amount)=>{const d=new Date(`${date}T12:00:00`);d.setDate(d.getDate()+amount);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
-export const dateLabel=(date,options={month:'short',day:'numeric',year:'numeric'})=>{if(!date)return '—';const d=new Date(date.length===10?`${date}T12:00:00`:date);return Number.isNaN(d.getTime())?'—':new Intl.DateTimeFormat('en-US',options).format(d);};
-export const formatMinutes=n=>{n=Math.round(n||0);return n>=60?`${Math.floor(n/60)}h ${n%60?`${n%60}m`:''}`.trim():`${n}m`;};
-export const timeLabel=value=>{if(!value)return '';const [h,m]=value.slice(11,16).split(':').map(Number);return `${String(h%12||12).padStart(2,'0')}:${pad(m)} ${h>=12?'PM':'AM'}`;};
-export const endTime=(value,duration)=>{const d=new Date(value);d.setMinutes(d.getMinutes()+duration);return `${pad(d.getHours())}:${pad(d.getMinutes())}`;};
-export const byteLabel=n=>n>=1024*1024?`${(n/1024/1024).toFixed(1)} MB`:n>=1024?`${Math.round(n/1024)} KB`:`${n} B`;
