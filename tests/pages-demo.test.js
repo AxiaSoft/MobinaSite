@@ -34,10 +34,12 @@ test('the Pages adapter stores preferences locally while rejecting workspace wri
  const values=new Map();
  globalThis.localStorage={getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value)};
  try{
-  const updated=pagesApi('/api/preferences',{method:'PATCH',body:{theme:'light',name:'Sam'}});
+  const updated=pagesApi('/api/preferences',{method:'PATCH',body:{theme:'light',name:'Sam',language:'فارسی'}});
   assert.equal(updated.preferences.theme,'light');
+  assert.equal(updated.preferences.language,'فارسی');
   assert.equal(updated.user.name,'Sam');
   assert.equal(pagesApi('/api/bootstrap').preferences.theme,'light');
+  assert.equal(pagesApi('/api/bootstrap').preferences.language,'فارسی');
   assert.throws(()=>pagesApi('/api/courses',{method:'POST',body:{title:'New course'}}),/read-only/);
   assert.throws(()=>pagesApi('/api/auth/register',{method:'POST',body:{}}),/read-only/);
  }finally{delete globalThis.localStorage;}
