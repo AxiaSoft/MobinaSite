@@ -1,0 +1,30 @@
+# Dependencies
+/node_modules/
+
+# Build output
+/dist/
+/build/
+/out/
+
+# Private runtime state (database, SQLite WAL, uploaded documents)
+/data/
+*.sqlite
+*.sqlite-*
+*.db
+
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+
+# Test/browser artifacts
+/playwright-report/
+/test-results/
+coverage/
+*-failure.png
+*.log
+
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/

@@ -25,6 +25,16 @@ npm start
 
 Set `PORT` and `DATA_DIR` in `.env` or the environment if needed; the development proxy reads the same `PORT` when it starts. Mount `DATA_DIR` on a **durable, private volume** and back it up: it contains `orbit.sqlite`, SQLite WAL files, and private uploads. SQLite supports multiple users on one server but is not a distributed database or automatically synchronized across deployments. Do not put that directory behind a public static file server or commit it to source control.
 
+## Deploy from GitHub
+
+For a public, fully working deployment, use a Node.js host rather than GitHub Pages. This application needs the Express API, SQLite, private uploads, and a persistent data directory; GitHub Pages only serves static files and cannot run those backend services. The existing Pages address (`https://axiasoft.github.io/MobinaSite/`) is therefore not a working deployment of the full app.
+
+[Create a full-stack Render deployment from this GitHub repository](https://render.com/deploy?repo=https://github.com/AxiaSoft/MobinaSite). The included `render.yaml` builds the Vite client, runs the Express server in production, checks `/api/health`, and mounts a persistent disk at `/var/data` for the database and uploads. It selects the Frankfurt region and the `starter` service plan; review the hosting and persistent-disk charges before confirming.
+
+After the first deployment, Render provides the public app URL. The service can then auto-deploy updates from the connected GitHub branch. AI is optional: add `OPENAI_API_KEY` in the Render service's environment settings if needed. Never put provider secrets in GitHub Pages variables or a `VITE_` variable.
+
+A GitHub Actions workflow runs the backend tests, production build, Chromium desktop/mobile smoke tests, production edge cases, and embedded-browser checks on pushes and pull requests.
+
 ## AI setup
 
 Copy `.env.example` to `.env` and set:
