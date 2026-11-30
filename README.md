@@ -27,7 +27,7 @@ Set `PORT` and `DATA_DIR` in `.env` or the environment if needed; the developmen
 
 ## Deploy from GitHub
 
-The GitHub Pages site at [axiasoft.github.io/MobinaSite](https://axiasoft.github.io/MobinaSite/) publishes a responsive, read-only sample preview from the Vite production build. The Pages workflow uses the correct `/MobinaSite/` asset base and deploys `dist` on pushes to `main`. GitHub Pages cannot run this app's Express API, SQLite database, private uploads, accounts, AI, or saved changes, so the Pages preview uses sample data and clearly identifies those limits.
+The GitHub Pages site at [axiasoft.github.io/MobinaSite](https://axiasoft.github.io/MobinaSite/) publishes a responsive, read-only sample preview from the Vite production build. For the one-time setup, open the repository’s **Settings → Pages** and set **Source** to **GitHub Actions**; then the Pages workflow builds with the correct `/MobinaSite/` asset base and deploys `dist` on pushes to `main`. GitHub Pages cannot run this app's Express API, SQLite database, private uploads, accounts, AI, or saved changes, so the Pages preview uses sample data and clearly identifies those limits.
 
 [Create a full-stack Render deployment from this GitHub repository](https://render.com/deploy?repo=https://github.com/AxiaSoft/MobinaSite) for the fully working app. The included `render.yaml` builds the Vite client, runs the Express server in production, checks `/api/health`, and mounts a persistent disk at `/var/data` for the database and uploads. It selects the Frankfurt region and the `starter` service plan; review the hosting and persistent-disk charges before confirming.
 

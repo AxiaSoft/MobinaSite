@@ -38,18 +38,19 @@ jobs:
         env:
           VITE_GITHUB_PAGES: 'true'
 
-      - name: Set GitHub Actions as the Pages source
+      - name: Check Pages deployment source
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
         run: |
-          curl --fail-with-body --silent --show-error \
-            --request PUT \
+          build_type="$(curl --fail-with-body --silent --show-error \
             --header "Accept: application/vnd.github+json" \
             --header "Authorization: Bearer ${GH_TOKEN}" \
             --header "X-GitHub-Api-Version: 2022-11-28" \
-            --data '{"build_type":"workflow"}' \
-            "https://api.github.com/repos/${GH_REPOSITORY}/pages"
+            "https://api.github.com/repos/${GH_REPOSITORY}/pages" | jq -r '.build_type')"
+          if [ "${build_type}" != "workflow" ]; then
+            echo "::warning title=GitHub Pages source::Pages is still set to legacy branch publishing. In Settings > Pages, change Source to GitHub Actions to serve this build."
+          fi
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
