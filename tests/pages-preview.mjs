@@ -76,7 +76,7 @@ try{
  await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('.sidebar .nav-item').getByText('Study helper',{exact:true}).click();
  await page.getByRole('heading',{name:'Study helper'}).waitFor();assert.equal(await page.locator('.chat-option-group').count(),0,'unused AI mode controls should be hidden in the browser helper');
  const helperInput=page.getByRole('textbox',{name:'Search study notes'});await helperInput.fill('Find information about working memory');await page.getByRole('button',{name:'Send message'}).click();
- await page.getByText(/Memory & learning notes\.txt/).waitFor();await page.getByText(/temporarily holds and manipulates information/i).waitFor();
+ await page.locator('.chat-messages').getByText(/Memory & learning notes\.txt/).first().waitFor();await page.getByText(/temporarily holds and manipulates information/i).waitFor();
 
  await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('.sidebar .nav-item').getByText('Study Materials',{exact:true}).click();
  await page.locator('.page-title').getByRole('button',{name:'Add material'}).click();
