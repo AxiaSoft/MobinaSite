@@ -81,7 +81,7 @@ try{
  await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('.sidebar .nav-item').getByText('Study Materials',{exact:true}).click();
  await page.locator('.page-title').getByRole('button',{name:'Add material'}).click();
  let uploadDialog=page.getByRole('dialog',{name:'Add study material'});await uploadDialog.getByRole('button',{name:'Paste text'}).click();
- await uploadDialog.getByLabel('Name your notes').fill('Quick note');await uploadDialog.getByLabel('Your notes').fill('Working memory keeps information available for a short time.');await uploadDialog.getByRole('button',{name:'Save notes'}).click();
+ await uploadDialog.getByLabel('Name your notes').fill('Quick note');await uploadDialog.getByRole('textbox',{name:/^Your notes/}).fill('Working memory keeps information available for a short time.');await uploadDialog.getByRole('button',{name:'Save notes'}).click();
  let noteRow=page.locator('.material-row').filter({hasText:'Quick note'});await noteRow.waitFor();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('orbit.github-pages.workspace.v1')||'{}').materials?.some(item=>item.name==='Quick note'));
  await page.reload({waitUntil:'networkidle'});await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('.sidebar .nav-item').getByText('Study Materials',{exact:true}).click();
  noteRow=page.locator('.material-row').filter({hasText:'Quick note'});await noteRow.waitFor();await noteRow.getByRole('button',{name:'Edit Quick note'}).click();
