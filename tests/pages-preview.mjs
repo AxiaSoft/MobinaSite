@@ -22,11 +22,13 @@ const address=server.address();let browser;
 try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:375,height:812}});const pageErrors=[],badResponses=[];
+ page.on('dialog',dialog=>dialog.accept());
  page.on('pageerror',error=>pageErrors.push(error.message));
  page.on('response',response=>{if(response.status()>=400)badResponses.push(`${response.status()} ${response.url()}`)});
  await page.goto(`http://127.0.0.1:${address.port}/MobinaSite/`,{waitUntil:'networkidle'});
  await page.getByRole('heading',{name:/Welcome back, Alex/}).waitFor();
- await page.getByText('GitHub Pages preview',{exact:true}).waitFor();
+ await page.locator('.demo-banner').getByText('Starter workspace',{exact:true}).waitFor();
+ await page.locator('.local-storage-notice').getByText('Saved in this browser',{exact:true}).waitFor();
  const languageToggle=page.locator('.language-toggle');
  await languageToggle.waitFor({state:'visible'});
  assert.equal(await languageToggle.innerText(),'FA','the English header should show a visible Persian switch');
@@ -70,6 +72,25 @@ try{
  await page.getByRole('button',{name:'Save preferences'}).click();await page.getByRole('heading',{name:'Settings'}).waitFor();
  assert.deepEqual(await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir})),{lang:'en',dir:'ltr'},'switching back to English should restore LTR');
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320,'the English mobile layout should still fit after switching back');
+
+ await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('.sidebar .nav-item').getByText('Study helper',{exact:true}).click();
+ await page.getByRole('heading',{name:'Study helper'}).waitFor();assert.equal(await page.locator('.chat-option-group').count(),0,'unused AI mode controls should be hidden in the browser helper');
+ const helperInput=page.getByRole('textbox',{name:'Search study notes'});await helperInput.fill('Find information about working memory');await page.getByRole('button',{name:'Send message'}).click();
+ await page.locator('.chat-messages').getByText(/Memory & learning notes\.txt/).first().waitFor();await page.getByText(/temporarily holds and manipulates information/i).waitFor();
+
+ await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('.sidebar .nav-item').getByText('Study Materials',{exact:true}).click();
+ await page.locator('.page-title').getByRole('button',{name:'Add material'}).click();
+ let uploadDialog=page.getByRole('dialog',{name:'Add study material'});await uploadDialog.getByRole('button',{name:'Paste text'}).click();
+ await uploadDialog.getByLabel('Name your notes').fill('Quick note');await uploadDialog.getByRole('textbox',{name:/^Your notes/}).fill('Working memory keeps information available for a short time.');await uploadDialog.getByRole('button',{name:'Save notes'}).click();
+ let noteRow=page.locator('.material-row').filter({hasText:'Quick note'});await noteRow.waitFor();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('orbit.github-pages.workspace.v1')||'{}').materials?.some(item=>item.name==='Quick note'));
+ await page.reload({waitUntil:'networkidle'});await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('.sidebar .nav-item').getByText('Study Materials',{exact:true}).click();
+ noteRow=page.locator('.material-row').filter({hasText:'Quick note'});await noteRow.waitFor();await noteRow.getByRole('button',{name:'Edit Quick note'}).click();
+ const editDialog=page.getByRole('dialog',{name:'Organize material'});await editDialog.getByLabel('Name').fill('Reviewed note');await editDialog.getByRole('button',{name:'Save changes'}).click();
+ noteRow=page.locator('.material-row').filter({hasText:'Reviewed note'});await noteRow.waitFor();
+ await page.reload({waitUntil:'networkidle'});await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('.sidebar .nav-item').getByText('Study Materials',{exact:true}).click();
+ noteRow=page.locator('.material-row').filter({hasText:'Reviewed note'});await noteRow.waitFor();await noteRow.getByRole('button',{name:'Delete Reviewed note'}).click();await noteRow.waitFor({state:'detached'});
+ await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('.sidebar .nav-item').getByText('Settings',{exact:true}).click();await page.getByRole('button',{name:'Reset workspace'}).click();
+ await page.getByText('Your browser workspace has been reset.').waitFor();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('orbit.github-pages.workspace.v1')||'{}').materials?.length===3);
  assert.deepEqual(pageErrors,[],'the static preview should not throw browser errors');
  assert.deepEqual(badResponses,[],'all project-base assets should load');
  console.log('GitHub Pages preview tests passed.');
