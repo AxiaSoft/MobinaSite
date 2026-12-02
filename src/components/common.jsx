@@ -12,7 +12,10 @@ export function Modal({title,subtitle,onClose,children,wide=false}){
 }
 export function ModalFooter({children}){return <div className="modal-footer">{tr(children)}</div>}
 export function ErrorBox({children}){return children?<div className="error-box" role="alert"><AlertCircle size={16}/><span>{tr(children)}</span></div>:null}
-export function AiNotice({configured}){return !configured?<div className="ai-notice"><Sparkles size={16}/><div><strong>{tr("AI provider not configured")}</strong><p>{tr("Add ")}<code>{tr("OPENAI_API_KEY")}</code>{tr(" to the server’s ")}<code>{tr(".env")}</code>{tr(" file and restart to enable AI features. Your key stays on the server.")}</p></div></div>:null}
+export function AiNotice({configured,localOnly=false}){
+ if(localOnly)return <div className="ai-notice local-tools-notice"><Sparkles size={17}/><div><strong>{tr("Browser-based study tools")}</strong><p>{tr("Summaries, practice questions, flashcards, study plans, and source lookups run on this device. They use your saved text and simple rules—not an online AI model. Review generated content against your source.")}</p></div></div>;
+ return !configured?<div className="ai-notice"><Sparkles size={16}/><div><strong>{tr("AI provider not configured")}</strong><p>{tr("Add ")}<code>{tr("OPENAI_API_KEY")}</code>{tr(" to the server’s ")}<code>{tr(".env")}</code>{tr(" file and restart to enable AI features. Your key stays on the server.")}</p></div></div>:null;
+}
 export function Empty({icon:Icon=FolderOpen,title,description,action}){return <div className="empty-state"><div className="empty-icon"><Icon size={20}/></div><strong>{tr(title)}</strong><p>{tr(description)}</p>{tr(action)}</div>}
 export function SectionTitle({title,subtitle,action,eyebrow}){return <div className="section-title"><div>{eyebrow&&<span className="overline">{tr(eyebrow)}</span>}<h2>{tr(title)}</h2>{subtitle&&<p>{tr(subtitle)}</p>}</div>{tr(action)}</div>}
 export function PageTitle({eyebrow,title,description,action}){return <div className="page-title"><div>{eyebrow&&<span className="page-eyebrow">{tr(eyebrow)}</span>}<h1>{tr(title)}</h1>{description&&<p>{tr(description)}</p>}</div>{tr(action)}</div>}

@@ -20,6 +20,9 @@ test('English remains the default UI language and keeps its existing labels', ()
 test('Persian translations, RTL locale formatting, and numeric labels are available', () => {
   setActiveLanguage('فارسی');
   assert.equal(tr('Settings'), 'تنظیمات');
+  assert.equal(tr('Study helper'), 'راهنمای مطالعه');
+  assert.equal(tr('Saved in this browser'), 'در این مرورگر ذخیره می‌شود');
+  assert.equal(tr('Search all saved materials'), 'جست‌وجو در همه منابع ذخیره‌شده');
   assert.equal(tr('Please sign in to continue.'), 'برای ادامه وارد حساب کاربری خود شوید.');
   assert.equal(tr('Cards shuffled.'), 'کارت‌ها جابه‌جا شدند.');
   assert.equal(tr('Search result'), 'نتیجه جست‌وجو');
